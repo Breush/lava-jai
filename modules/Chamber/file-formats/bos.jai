@@ -99,7 +99,7 @@ bos_deserialize_as :: (object : *$T, bytes : Bytes, version : u32) -> (success :
         return false;
     }
 
-    typeEntry := << cast(*BosType) bytes.data;
+    typeEntry := (cast(*BosType) bytes.data).*;
     typeKind := typeEntry & 0xFF;
     typeInfo := type_info(T);
     Basic.assert(typeKind == bos_identify_type(typeInfo));
@@ -111,21 +111,21 @@ bos_deserialize_as :: (object : *$T, bytes : Bytes, version : u32) -> (success :
 
 bos_deserialize :: (objectBytes : *u8, typeInfo : *Type_Info, bytes : *Bytes) {
     if typeInfo.type == .BOOL {
-        << cast(*bool) objectBytes = bos_deserialize_raw_numeric(bytes, bool);
+        (cast(*bool) objectBytes).* = bos_deserialize_raw_numeric(bytes, bool);
     } else if typeInfo.type == .INTEGER {
-        if typeInfo.runtime_size == 1 then << cast(*u8) objectBytes = bos_deserialize_raw_numeric(bytes, u8);
-        else if typeInfo.runtime_size == 2 then << cast(*u16) objectBytes = bos_deserialize_raw_numeric(bytes, u16);
-        else if typeInfo.runtime_size == 4 then << cast(*u32) objectBytes = bos_deserialize_raw_numeric(bytes, u32);
-        else if typeInfo.runtime_size == 8 then << cast(*u64) objectBytes = bos_deserialize_raw_numeric(bytes, u64);
+        if typeInfo.runtime_size == 1 then (cast(*u8) objectBytes).* = bos_deserialize_raw_numeric(bytes, u8);
+        else if typeInfo.runtime_size == 2 then (cast(*u16) objectBytes).* = bos_deserialize_raw_numeric(bytes, u16);
+        else if typeInfo.runtime_size == 4 then (cast(*u32) objectBytes).* = bos_deserialize_raw_numeric(bytes, u32);
+        else if typeInfo.runtime_size == 8 then (cast(*u64) objectBytes).* = bos_deserialize_raw_numeric(bytes, u64);
     } else if typeInfo.type == .FLOAT {
-        if typeInfo.runtime_size == 4 then << cast(*float32) objectBytes = bos_deserialize_raw_numeric(bytes, float32);
-        else if typeInfo.runtime_size == 8 then << cast(*float64) objectBytes = bos_deserialize_raw_numeric(bytes, float64);
+        if typeInfo.runtime_size == 4 then (cast(*float32) objectBytes).* = bos_deserialize_raw_numeric(bytes, float32);
+        else if typeInfo.runtime_size == 8 then (cast(*float64) objectBytes).* = bos_deserialize_raw_numeric(bytes, float64);
     } else if typeInfo.type == .ENUM {
         targetTypeInfo := cast(*Type_Info_Enum) typeInfo;
         bos_deserialize(objectBytes, targetTypeInfo.internal_type, bytes);
     } else if typeInfo.type == .STRING {
         objectString := cast(*string) objectBytes;
-        << objectString = Basic.sprint("%", bos_deserialize_string(bytes));
+        objectString.* = Basic.sprint("%", bos_deserialize_string(bytes));
     } else if typeInfo.type == .ARRAY {
         targetTypeInfo := cast(*Type_Info_Array) typeInfo;
         // @todo Handle flatness, if elements are known flats.
@@ -155,15 +155,15 @@ bos_deserialize :: (objectBytes : *u8, typeInfo : *Type_Info, bytes : *Bytes) {
             count := bos_deserialize_raw_numeric(bytes, u32);
             countMember := targetTypeInfo.members[0];
             slotsFilledMember := targetTypeInfo.members[2];
-            << cast(*s64) (objectBytes + countMember.offset_in_bytes) = cast(s64) count;
-            << cast(*s64) (objectBytes + slotsFilledMember.offset_in_bytes) = cast(s64) count;
+            (cast(*s64) (objectBytes + countMember.offset_in_bytes)).* = cast(s64) count;
+            (cast(*s64) (objectBytes + slotsFilledMember.offset_in_bytes)).* = cast(s64) count;
 
             allocated := bos_deserialize_raw_numeric(bytes, u32);
             allocatedMember := targetTypeInfo.members[1];
-            << cast(*s64) (objectBytes + allocatedMember.offset_in_bytes) = cast(s64) allocated;
+            (cast(*s64) (objectBytes + allocatedMember.offset_in_bytes)).* = cast(s64) allocated;
 
             entryMember := targetTypeInfo.members[4];
-            entryTypeInfo := << cast(**Type_Info_Struct) (targetTypeInfo.constant_storage.data + entryMember.offset_into_constant_storage);
+            entryTypeInfo := (cast(**Type_Info_Struct) (targetTypeInfo.constant_storage.data + entryMember.offset_into_constant_storage)).*;
             entrySize := entryTypeInfo.runtime_size;
 
             entriesMember := targetTypeInfo.members[5];
@@ -192,7 +192,7 @@ bos_deserialize :: (objectBytes : *u8, typeInfo : *Type_Info, bytes : *Bytes) {
 }
 
 bos_deserialize_raw_numeric :: (bytes : *Bytes, $T : Type) -> T {
-    value := << cast(*T) bytes.data;
+    value := (cast(*T) bytes.data).*;
     Basic.advance(bytes, size_of(T));
 
     return value;
@@ -240,7 +240,7 @@ bos_serialize :: (object : $T, version : u32, options := BosSerializationOptions
     s := Basic.builder_to_string(*sb);
 
     // Setting the type table length
-    << cast(*u32) (s.data + 8) = cast(u32) typeTableLengthInBytes;
+    (cast(*u32) (s.data + 8)).* = cast(u32) typeTableLengthInBytes;
 
     tmp : []u8;
     tmp.data = s.data;
@@ -250,24 +250,24 @@ bos_serialize :: (object : $T, version : u32, options := BosSerializationOptions
 
 bos_serialize :: (sb : *Basic.String_Builder, objectBytes : *u8, typeInfo : *Type_Info) {
     if typeInfo.type == .BOOL {
-        bos_serialize_raw_numeric(sb, << cast(*bool) objectBytes);
+        bos_serialize_raw_numeric(sb, (cast(*bool) objectBytes).*);
     } else if typeInfo.type == .INTEGER {
-        if typeInfo.runtime_size == 1 then bos_serialize_raw_numeric(sb, << cast(*u8) objectBytes);
-        else if typeInfo.runtime_size == 2 then bos_serialize_raw_numeric(sb, << cast(*u16) objectBytes);
-        else if typeInfo.runtime_size == 4 then bos_serialize_raw_numeric(sb, << cast(*u32) objectBytes);
-        else if typeInfo.runtime_size == 8 then bos_serialize_raw_numeric(sb, << cast(*u64) objectBytes);
+        if typeInfo.runtime_size == 1 then bos_serialize_raw_numeric(sb, (cast(*u8) objectBytes).*);
+        else if typeInfo.runtime_size == 2 then bos_serialize_raw_numeric(sb, (cast(*u16) objectBytes).*);
+        else if typeInfo.runtime_size == 4 then bos_serialize_raw_numeric(sb, (cast(*u32) objectBytes).*);
+        else if typeInfo.runtime_size == 8 then bos_serialize_raw_numeric(sb, (cast(*u64) objectBytes).*);
     } else if typeInfo.type == .FLOAT {
-        if typeInfo.runtime_size == 4 then bos_serialize_raw_numeric(sb, << cast(*float32) objectBytes);
-        else if typeInfo.runtime_size == 8 then bos_serialize_raw_numeric(sb, << cast(*float64) objectBytes);
+        if typeInfo.runtime_size == 4 then bos_serialize_raw_numeric(sb, (cast(*float32) objectBytes).*);
+        else if typeInfo.runtime_size == 8 then bos_serialize_raw_numeric(sb, (cast(*float64) objectBytes).*);
     } else if typeInfo.type == .ENUM {
         targetTypeInfo := cast(*Type_Info_Enum) typeInfo;
         bos_serialize(sb, objectBytes, targetTypeInfo.internal_type);
     } else if typeInfo.type == .STRING {
-        bos_serialize_raw_string(sb, << cast(*string) objectBytes);
+        bos_serialize_raw_string(sb, (cast(*string) objectBytes).*);
     } else if typeInfo.type == .ARRAY {
         targetTypeInfo := cast(*Type_Info_Array) typeInfo;
         if targetTypeInfo.array_type == .RESIZABLE || targetTypeInfo.array_type == .VIEW {
-            objectArray := << cast(*[]u8) objectBytes;
+            objectArray := (cast(*[]u8) objectBytes).*;
             bos_serialize_raw_numeric(sb, cast(u32) objectArray.count);
             for i : 0 .. objectArray.count - 1 {
                 bos_serialize(sb, objectArray.data + i * targetTypeInfo.element_type.runtime_size, targetTypeInfo.element_type);
@@ -286,28 +286,28 @@ bos_serialize :: (sb : *Basic.String_Builder, objectBytes : *u8, typeInfo : *Typ
         if targetTypeInfo.polymorph_source_struct != null && targetTypeInfo.name == "Table" {
             countMember := targetTypeInfo.members[0];
             Basic.assert(countMember.name == "count" && countMember.type == type_info(s64));
-            count := << cast(*s64) (objectBytes + countMember.offset_in_bytes);
+            count := (cast(*s64) (objectBytes + countMember.offset_in_bytes)).*;
             bos_serialize_raw_numeric(sb, cast(u32) count);
 
             allocatedMember := targetTypeInfo.members[1];
             Basic.assert(allocatedMember.name == "allocated" && allocatedMember.type == type_info(s64));
-            allocated := << cast(*s64) (objectBytes + allocatedMember.offset_in_bytes);
+            allocated := (cast(*s64) (objectBytes + allocatedMember.offset_in_bytes)).*;
             bos_serialize_raw_numeric(sb, cast(u32) allocated);
 
             entryMember := targetTypeInfo.members[4];
             Basic.assert(entryMember.name == "Entry" && entryMember.type.type == .TYPE);
-            entryTypeInfo := << cast(**Type_Info_Struct) (targetTypeInfo.constant_storage.data + entryMember.offset_into_constant_storage);
+            entryTypeInfo := (cast(**Type_Info_Struct) (targetTypeInfo.constant_storage.data + entryMember.offset_into_constant_storage)).*;
             entrySize := entryTypeInfo.runtime_size;
 
             entriesMember := targetTypeInfo.members[5];
             Basic.assert(entriesMember.name == "entries" && entriesMember.type.type == .ARRAY);
-            entries := << cast(*[]u8) (objectBytes + entriesMember.offset_in_bytes);
+            entries := (cast(*[]u8) (objectBytes + entriesMember.offset_in_bytes)).*;
 
             entryHashMember := *entryTypeInfo.members[0];
 
             for i : 0 .. entries.count - 1 {
                 entryBytes := entries.data + i * entrySize;
-                hash := << cast(*u32) (entryBytes + entryHashMember.offset_in_bytes);
+                hash := (cast(*u32) (entryBytes + entryHashMember.offset_in_bytes)).*;
                 if hash < Hash.FIRST_VALID_HASH then continue;
                 bos_serialize_raw_numeric(sb, cast(u32) i);
                 bos_serialize(sb, entryBytes, entryTypeInfo);
@@ -377,8 +377,8 @@ bos_serialize_type :: (sb : *Basic.String_Builder, typeInfo : *Type_Info, knownT
             keyParameter := targetTypeInfo.specified_parameters[0];
             valueParameter := targetTypeInfo.specified_parameters[1];
             Basic.assert(keyParameter.name == "Key_Type");
-            keyTypeInfo := << cast(**Type_Info) (targetTypeInfo.constant_storage.data + keyParameter.offset_into_constant_storage);
-            valueTypeInfo := << cast(**Type_Info) (targetTypeInfo.constant_storage.data + valueParameter.offset_into_constant_storage);
+            keyTypeInfo := (cast(**Type_Info) (targetTypeInfo.constant_storage.data + keyParameter.offset_into_constant_storage)).*;
+            valueTypeInfo := (cast(**Type_Info) (targetTypeInfo.constant_storage.data + valueParameter.offset_into_constant_storage)).*;
 
             // Ensure that key/value types are fully serialized first.
             keyType := bos_serialize_type(sb, keyTypeInfo, knownTypesMap, options);

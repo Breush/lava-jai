@@ -138,7 +138,7 @@ spirv_parse :: (fileContent : []u8, $parseUniforms := false) -> Spv {
     spvCode : []u32;
     spvCode.data = cast(*u32) fileContent.data;
     spvCode.count = fileContent.count / size_of(u32);
-    spv.header = << cast(*SpvHeader) spvCode.data;
+    spv.header = (cast(*SpvHeader) spvCode.data).*;
     _CHECK(spv.header.magic == 0x07230203, Spv.{}, "Shader file is not a SPIR-V.");
 
     spvCode.data += 5;
@@ -200,7 +200,7 @@ spirv_parse :: (fileContent : []u8, $parseUniforms := false) -> Spv {
                 componentType := spvCode[2];
                 componentCount := spvCode[3];
 
-                componentTypeInfo, ok := table_find(*typeInfos, componentType);
+                ok, componentTypeInfo := table_find(*typeInfos, componentType);
 
                 typeInfo := table_find_or_add(*typeInfos, result);
                 typeInfo.size = componentCount * componentTypeInfo.size;
@@ -238,13 +238,13 @@ spirv_parse :: (fileContent : []u8, $parseUniforms := false) -> Spv {
 
                 // More info about a uniform
                 if storageClass == .Uniform {
-                    name, ok := table_find(*idToName, result);
+                    ok, name := table_find(*idToName, result);
                     uniformFrame, uniformName := table_find_entry(spv.uniformsFrame, name);
                     if uniformFrame != null {
                         uniformFrame.kind = .Block;
                         type := table_find_pointer(*typePointerToType, typePointer);
                         if type != null {
-                            typeInfo, ok := table_find(*typeInfos, type.*);
+                            ok, typeInfo := table_find(*typeInfos, type.*);
 
                             uniformFrame.block.size = typeInfo.size;
                             nextOffset := typeInfo.size;
@@ -260,7 +260,7 @@ spirv_parse :: (fileContent : []u8, $parseUniforms := false) -> Spv {
                         }
                     }
                 } else if storageClass == .UniformConstant {
-                    name, ok := table_find(*idToName, result);
+                    ok, name := table_find(*idToName, result);
                     uniformFrame := table_find_pointer(*spv.uniformsFrame, name);
                     if uniformFrame != null {
                         uniformFrame.kind = .Texture;
@@ -274,7 +274,7 @@ spirv_parse :: (fileContent : []u8, $parseUniforms := false) -> Spv {
 
                 if decoration == .Binding ||
                    decoration == .DescriptorSet {
-                    name, ok := table_find(*idToName, target);
+                    ok, name := table_find(*idToName, target);
                     if !ok then Basic.log("Unable to find variable name in SPIR-V. Have decorations been stripped?", flags=.ERROR);
                     uniformFrame := table_find_pointer(*spv.uniformsFrame, name);
                     if uniformFrame == null {
@@ -297,7 +297,7 @@ spirv_parse :: (fileContent : []u8, $parseUniforms := false) -> Spv {
                 if decoration == .Offset {
                     offset := spvCode[4];
 
-                    typeInfo, ok := table_find(*typeInfos, structureType);
+                    ok, typeInfo := table_find(*typeInfos, structureType);
                     for *member : typeInfo.members {
                         if member.index == index {
                             member.offset = offset;

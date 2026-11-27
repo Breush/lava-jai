@@ -147,8 +147,8 @@ material_set_color :: (material : *Material, uniformName : string, srgColor : Ch
     parentUniform := *material.uniforms[parentUniformIndex.*];
 
     color := srgb_to_linear(srgColor);
-    if <<cast(*Vector3) (parentUniform.block.buffer.data + uniform.blockField.offset) == color then return;
-    <<cast(*Vector3) (parentUniform.block.buffer.data + uniform.blockField.offset) = color;
+    if (cast(*Vector3) (parentUniform.block.buffer.data + uniform.blockField.offset)).* == color then return;
+    (cast(*Vector3) (parentUniform.block.buffer.data + uniform.blockField.offset)).* = color;
 
     parentUniform.dirty = true;
 }
@@ -164,8 +164,8 @@ material_set_color :: (material : *Material, uniformName : string, srgColor : Ch
     parentUniform := *material.uniforms[parentUniformIndex.*];
 
     color := srgb_to_linear(srgColor);
-    if <<cast(*Vector4) (parentUniform.block.buffer.data + uniform.blockField.offset) == color then return;
-    <<cast(*Vector4) (parentUniform.block.buffer.data + uniform.blockField.offset) = color;
+    if (cast(*Vector4) (parentUniform.block.buffer.data + uniform.blockField.offset)).* == color then return;
+    (cast(*Vector4) (parentUniform.block.buffer.data + uniform.blockField.offset)).* = color;
 
     parentUniform.dirty = true;
 }
@@ -189,8 +189,8 @@ material_set :: (material : *Material, uniformName : string, value : $T, $Effect
     parentUniformIndex := table_find_pointer(*material.shader.uniformsNameToIndex, uniform.blockField.parentName);
     parentUniform := *material.uniforms[parentUniformIndex.*];
 
-    if <<cast(*EffectiveT) (parentUniform.block.buffer.data + uniform.blockField.offset) == cast(EffectiveT) value then return;
-    <<cast(*EffectiveT) (parentUniform.block.buffer.data + uniform.blockField.offset) = cast(EffectiveT) value;
+    if (cast(*EffectiveT) (parentUniform.block.buffer.data + uniform.blockField.offset)).* == cast(EffectiveT) value then return;
+    (cast(*EffectiveT) (parentUniform.block.buffer.data + uniform.blockField.offset)).* = cast(EffectiveT) value;
 
     parentUniform.dirty = true;
 }

@@ -164,7 +164,7 @@ engine_vr_cleanup :: (engine : *Engine) {
     // But Basic.exit(0) still executes the registered handlers, so yeah,
     // just making a SegFault instead...
     Basic.log("Hard quitting with SegFault because of SteamVR hanging otherwise...", flags=.WARNING);
-    <<(cast(*u8)0) = 1;
+    (cast(*u8)0).* = 1;
     Xr.destroy_instance(vr.instance);
 }
 
@@ -236,7 +236,7 @@ _debug_messenger_callback :: (messageSeverity : Xr.DebugUtilsMessageSeverityFlag
                               userData : *void
 ) -> Xr.Bool32 #c_call {
     // :ContextBug
-    ctx := <<cast(*Context) userData;
+    ctx := (cast(*Context) userData).*;
     push_context ctx {
         flags : Log_Flags;
         if messageSeverity & Xr.DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT {

@@ -88,7 +88,7 @@ json_free :: (using val: JsonValue) {
 get :: (json_val: JsonValue, key: string) -> JsonValue {
     assert(json_val.type == .OBJECT);
     table := json_val.object.*;
-    val, success := table_find(*table, key);
+    success, val := table_find(*table, key);
     if !success then {
         val.type = .INVALID;
     }
@@ -130,7 +130,7 @@ parse_value :: (to_parse: string, slot: *u8, info: *Type_Info, ignore_unknown: b
         }
         if info.type == .POINTER {
             value_slot := alloc(value_info.runtime_size);
-            <<cast(**u8)slot = value_slot;
+            (cast(**u8)slot).* = value_slot;
             return value_slot, true, value_info;
         } else {
             return slot, true, value_info;
@@ -155,7 +155,7 @@ parse_value :: (to_parse: string, slot: *u8, info: *Type_Info, ignore_unknown: b
                 value_slot: *u8;
                 value_slot, success = prepare_slot(.BOOL, info, slot);
                 if success {
-                    <<cast(*bool)value_slot = true;
+                    (cast(*bool)value_slot).* = true;
                 }
             }
         case #char "f";
@@ -165,7 +165,7 @@ parse_value :: (to_parse: string, slot: *u8, info: *Type_Info, ignore_unknown: b
                 value_slot: *u8;
                 value_slot, success = prepare_slot(.BOOL, info, slot);
                 if success {
-                    <<cast(*bool)value_slot = false;
+                    (cast(*bool)value_slot).* = false;
                 }
             }
         case #char "\"";
@@ -177,7 +177,7 @@ parse_value :: (to_parse: string, slot: *u8, info: *Type_Info, ignore_unknown: b
                 value_slot: *u8;
                 value_slot, success = prepare_slot(.STRING, info, slot);
                 if success {
-                    <<cast(*string)value_slot = value;
+                    (cast(*string)value_slot).* = value;
                     stored = true;
                 }
             }
@@ -475,7 +475,7 @@ parse_object :: (str: string) -> result: JSON_Object, remainder: string, success
         return result, remainder, true;
     }
 
-    init(*result, 32);
+    table_ensure_space(*result, 32);
     while true {
         if remainder[0] != #char "\""    return result, remainder, false;
 

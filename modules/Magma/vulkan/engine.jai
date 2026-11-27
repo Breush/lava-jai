@@ -101,7 +101,7 @@ impl_engine_init :: (engine : *Engine) {
 impl_engine_precleanup :: (engine : *Engine) {
     Vk.device_wait_idle(engine.device);
 
-    if engine.options.watchShaderFiles then FileWatcher.deinit(*engine.shaderFileWatcher);
+    if engine.options.watchShaderFiles then FileWatcher.deinit(engine.shaderFileWatcher);
 }
 
 impl_engine_cleanup :: (engine : *Engine) {
@@ -700,7 +700,7 @@ _debug_message_callback :: (
     message : *u8,
     userData : *void
 ) -> Vk.Bool32 #c_call {
-    push_context << cast(*#Context) userData {
+    push_context (cast(*#Context) userData).* {
         flags : Log_Flags;
         if reportFlags & xx Vk.DebugReportFlagBitsEXT.Information {
             flags |= .VERY_VERBOSE_ONLY;
@@ -787,6 +787,12 @@ _physical_device_score :: (engine : *Engine, physicalDevice : Vk.PhysicalDevice,
         Basic.log("Physical device #% does not support timeline semaphores.", physicalDeviceIndex, flags = .WARNING);
         return 0;
     }
+
+    // Prefer dedicated hardware: the device type outweighs any feature bonus above.
+    properties : Vk.PhysicalDeviceProperties;
+    Vk.get_physical_device_properties(physicalDevice, *properties);
+    if properties.deviceType == .DiscreteGpu then score += 100;
+    else if properties.deviceType == .IntegratedGpu then score += 10;
 
     return score;
 }

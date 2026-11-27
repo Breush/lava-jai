@@ -154,60 +154,60 @@ rotate_around_target :: (origin : vec3, target : vec3,
 _vec2 :: struct(T : Type) {
     x, y : T;
 
-    #place x;
     #if T == float32 {
-        #as std : Vector2 = ---;
+        #overlay (x) #as std : Vector2;
     } else {
-        std : void = ---;
+        std : void;
     }
 
-    #place x;
-        r, g : T = ---;
-    #place x;
-        s, t : T = ---;
-    #place x;
-        width, height : T = ---;
+    #overlay (x) r : T;
+    #overlay (y) g : T;
+    #overlay (x) s : T;
+    #overlay (y) t : T;
+    #overlay (x) width : T;
+    #overlay (y) height : T;
 }
 
 _vec3 :: struct(T : Type) {
     x, y, z : T;
 
-    #place x;
-        #as xy : _vec2(T) = ---;
+    #overlay (x) #as xy : _vec2(T);
 
-    #place x;
     #if T == float32 {
-        #as std : Vector3 = ---;
+        #overlay (x) #as std : Vector3;
     } else {
-        std : void = ---;
+        std : void;
     }
 
-    #place x;
-        r, g, b : T = ---;
-    #place x;
-        s, t, p : T = ---;
-    #place x;
-        width, height, depth : T = ---;
+    #overlay (x) r : T;
+    #overlay (y) g : T;
+    #overlay (z) b : T;
+    #overlay (x) s : T;
+    #overlay (y) t : T;
+    #overlay (z) p : T;
+    #overlay (x) width : T;
+    #overlay (y) height : T;
+    #overlay (z) depth : T;
 }
 
 _vec4 :: struct(T : Type) {
     x, y, z, w : T;
 
-    #place x;
-        #as xy : _vec2(T) = ---;
+    #overlay (x) #as xy : _vec2(T);
+    #overlay (x) #as xyz : _vec3(T);
 
-    #place x;
-        #as xyz : _vec3(T) = ---;
-
-    #place x;
     #if T == float32 {
-        #as std : Vector4 = ---;
+        #overlay (x) #as std : Vector4;
     } else {
-        std : void = ---;
+        std : void;
     }
 
-    #place std;
-        r, g, b, a : T = ---;
-    #place std;
-        s, t, p, q : T = ---;
+    #overlay (x) r : T;
+    #overlay (y) g : T;
+    #overlay (z) b : T;
+    #overlay (w) a : T;
+    #overlay (x) s : T;
+    #overlay (y) t : T;
+    #overlay (z) p : T;
+    #overlay (w) q : T;
 }

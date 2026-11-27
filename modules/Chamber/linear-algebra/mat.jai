@@ -279,7 +279,8 @@ inverse_and_prepare_for_projection :: (matrix : mat4) -> mat4 {
         1,  0,  0,  0,
         0,  0,  0,  1,
     };
-    return multiply(TO_VULKAN_COORDS_MATRIX, inverse(matrix));
+    _, inverseMatrix := inverse(matrix);
+    return multiply(TO_VULKAN_COORDS_MATRIX, inverseMatrix);
 }
 
 /*

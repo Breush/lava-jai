@@ -56,8 +56,8 @@ eye_commit :: (eye : *Eye) {
     eye.shaderObject.lastChangeFrame = 0xFFFF_FFFF;
 
     // Updating the frustum
-    projectionMatrixInverse := inverse(eye.projectionMatrix);
-    viewMatrixInverse := inverse(eye.viewMatrix);
+    _, projectionMatrixInverse := inverse(eye.projectionMatrix);
+    _, viewMatrixInverse := inverse(eye.viewMatrix);
 
     // @note Far is at 0, by our conventions (see linear-algebra in Chamber module).
     topLeftNearLocal := projectionMatrixInverse * Chamber.vec4.{-1, -1, 1, 1}; // NDC to local
@@ -155,7 +155,7 @@ orbit_camera_origin_target :: (orbitCamera : *OrbitCamera, origin : Chamber.vec3
     }
 }
 
-orbit_camera_radius :: (using orbitCamera : *OrbitCamera) -> float32 #must {
+orbit_camera_radius :: (using orbitCamera : *OrbitCamera) -> float32 {
     return length(target - origin);
 }
 
